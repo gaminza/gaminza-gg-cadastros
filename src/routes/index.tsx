@@ -31,8 +31,6 @@ const schema = z.object({
   email: z.string().trim().email("E-mail inválido").max(255).or(z.literal("")),
   country: z.string().trim().max(100),
   channel_links: z.string().trim().max(1000),
-  followers: z.string().trim().max(100),
-  games_played: z.string().trim().max(500),
   about: z.string().trim().max(1000),
 });
 
@@ -134,10 +132,6 @@ function Index() {
             <Field id="channel_links" label="Links dos seus canais">
               <Textarea id="channel_links" name="channel_links" placeholder="youtube.com/@seucanal, tiktok.com/@voce..." maxLength={1000} />
             </Field>
-            <div className="grid gap-5 sm:grid-cols-2">
-              <Field id="followers" label="Seguidores (aprox.)"><Input id="followers" name="followers" placeholder="ex: 5 mil" maxLength={100} /></Field>
-              <Field id="games_played" label="Jogos que você mais joga"><Input id="games_played" name="games_played" maxLength={500} /></Field>
-            </div>
             <Field id="about" label="Conte um pouco sobre seu conteúdo">
               <Textarea id="about" name="about" maxLength={1000} />
             </Field>

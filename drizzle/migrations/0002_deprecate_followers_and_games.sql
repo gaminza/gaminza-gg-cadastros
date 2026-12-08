@@ -1,0 +1,2 @@
+comment on column public.creator_applications.followers is 'DEPRECATED: não é mais coletado no formulário';
+comment on column public.creator_applications.games_played is 'DEPRECATED: não é mais coletado no formulário';
