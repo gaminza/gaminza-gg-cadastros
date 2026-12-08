@@ -1,0 +1,1 @@
+comment on column public.creator_applications.email is 'DEPRECATED: não é mais coletado no formulário';

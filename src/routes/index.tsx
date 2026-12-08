@@ -24,11 +24,20 @@ export const Route = createFileRoute("/")({
 
 const PLATFORMS = ["YouTube", "TikTok", "Instagram", "Twitch", "Kick", "Facebook", "X / Twitter", "Outro"];
 
+const LINK_PLACEHOLDER: Record<string, string> = {
+  YouTube: "youtube.com/@seucanal",
+  TikTok: "tiktok.com/@voce",
+  Instagram: "instagram.com/voce",
+  Twitch: "twitch.tv/voce",
+  Kick: "kick.com/voce",
+  Facebook: "facebook.com/voce",
+  "X / Twitter": "x.com/voce",
+  Outro: "cole o link do canal",
+};
+
 const schema = z.object({
   name: z.string().trim().min(1, "Informe seu nome").max(100),
   whatsapp: z.string().trim().min(8, "WhatsApp inválido").max(30),
-  email: z.string().trim().email("E-mail inválido").max(255).or(z.literal("")),
-  channel_links: z.string().trim().max(1000),
   about: z.string().trim().max(1000),
 });
 
@@ -36,12 +45,22 @@ function Index() {
   const [videos, setVideos] = useState(false);
   const [lives, setLives] = useState(false);
   const [platforms, setPlatforms] = useState<string[]>([]);
+  const [links, setLinks] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState(false);
 
-  const toggle = (p: string) =>
-    setPlatforms((cur) => (cur.includes(p) ? cur.filter((x) => x !== p) : [...cur, p]));
+  const toggle = (p: string) => {
+    const active = platforms.includes(p);
+    setPlatforms(active ? platforms.filter((x) => x !== p) : [...platforms, p]);
+    if (active) {
+      setLinks((l) => {
+        const rest = { ...l };
+        delete rest[p];
+        return rest;
+      });
+    }
+  };
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -53,12 +72,17 @@ function Index() {
     if (platforms.length === 0) return setError("Escolha pelo menos uma plataforma");
     setSending(true);
     const d = parsed.data;
+    const filled = platforms
+      .map((p) => [p, (links[p] ?? "").trim()] as const)
+      .filter(([, v]) => v.length > 0);
     const { error: err } = await supabase.from("creator_applications").insert({
-      ...d,
-      email: d.email || null,
+      name: d.name,
+      whatsapp: d.whatsapp,
+      about: d.about || null,
       makes_videos: videos,
       makes_lives: lives,
       platforms,
+      channel_links: filled.length ? JSON.stringify(Object.fromEntries(filled)) : null,
     });
     setSending(false);
     if (err) return setError("Não foi possível enviar. Tente novamente.");
@@ -96,7 +120,6 @@ function Index() {
             <div className="grid gap-5 sm:grid-cols-2">
               <Field id="name" label="Nome ou apelido *"><Input id="name" name="name" required maxLength={100} /></Field>
               <Field id="whatsapp" label="WhatsApp *"><Input id="whatsapp" name="whatsapp" required placeholder="(11) 99999-9999" maxLength={30} /></Field>
-              <Field id="email" label="E-mail"><Input id="email" name="email" type="email" maxLength={255} /></Field>
             </div>
 
             <div>
@@ -122,9 +145,23 @@ function Index() {
               </div>
             </div>
 
-            <Field id="channel_links" label="Links dos seus canais">
-              <Textarea id="channel_links" name="channel_links" placeholder="youtube.com/@seucanal, tiktok.com/@voce..." maxLength={1000} />
-            </Field>
+            {platforms.length > 0 && (
+              <div className="space-y-4">
+                <p className="text-sm font-medium">Links dos seus canais</p>
+                {PLATFORMS.filter((p) => platforms.includes(p)).map((p) => (
+                  <Field key={p} id={`link-${p}`} label={p}>
+                    <Input
+                      id={`link-${p}`}
+                      value={links[p] ?? ""}
+                      onChange={(e) => setLinks((l) => ({ ...l, [p]: e.target.value }))}
+                      placeholder={LINK_PLACEHOLDER[p] ?? "cole o link do canal"}
+                      maxLength={300}
+                    />
+                  </Field>
+                ))}
+              </div>
+            )}
+
             <Field id="about" label="Conte um pouco sobre seu conteúdo">
               <Textarea id="about" name="about" maxLength={1000} />
             </Field>
