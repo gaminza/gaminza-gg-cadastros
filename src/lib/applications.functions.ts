@@ -14,8 +14,11 @@ const input = z.object({
 export const submitApplication = createServerFn({ method: "POST" })
   .inputValidator((d) => input.parse(d))
   .handler(async ({ data }) => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { error } = await supabaseAdmin.from("creator_applications").insert(data);
+    const { createClient } = await import("@supabase/supabase-js");
+    const db = createClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const { error } = await db.from("creator_applications").insert(data);
     if (error) {
       console.error("Insert failed", error);
       return { ok: false as const };

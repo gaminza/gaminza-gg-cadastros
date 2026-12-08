@@ -29,6 +29,7 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 
-- Creator applications are inserted by the `submitApplication` server function (admin client), which then sends the Evolution API welcome message; a send failure never fails the submission.
+- Creator applications are inserted by the `submitApplication` server function with the publishable key under the anon insert policy (no service role, so it also runs on Vercel), which then sends the Evolution API welcome message; a send failure never fails the submission.
 - Admin panel: /_authenticated/admin; first signed-up account becomes the sole admin via trigger (user_roles); admin reads/updates applications through requireSupabaseAuth server fns with RLS has_role.
 - Approving in admin (setApproved) sends the approval + group link via Evolution API; send failure never fails the approval.
+- vite.config.ts uses nitro preset "vercel" when VERCEL env is set; the app must not depend on the service role key (unavailable outside Lovable).
