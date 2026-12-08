@@ -69,8 +69,8 @@ function Index() {
   }
 
   const chip = (active: boolean) =>
-    `rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
-      active ? "border-primary bg-primary text-primary-foreground" : "border-border bg-secondary text-secondary-foreground hover:border-primary"
+    `rounded-full border px-4 py-2 text-sm font-medium transition-colors outline-hidden ${
+      active ? "border-primary bg-primary text-primary-foreground" : "border-border bg-secondary text-secondary-foreground"
     }`;
 
   return (
