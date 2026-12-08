@@ -2,7 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { z } from "zod";
 import { Gamepad2, Video, Radio, CheckCircle2 } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { useServerFn } from "@tanstack/react-start";
+import { submitApplication } from "@/lib/applications.functions";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -60,6 +61,8 @@ function Index() {
     }
   };
 
+  const submit = useServerFn(submitApplication);
+
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
@@ -73,16 +76,16 @@ function Index() {
     const filled = platforms
       .map((p) => [p, (links[p] ?? "").trim()] as const)
       .filter(([, v]) => v.length > 0);
-    const { error: err } = await supabase.from("creator_applications").insert({
+    const res = await submit({ data: {
       name: d.name,
       whatsapp: d.whatsapp,
       makes_videos: videos,
       makes_lives: lives,
       platforms,
       channel_links: filled.length ? JSON.stringify(Object.fromEntries(filled)) : null,
-    });
+    } }).catch(() => ({ ok: false as const }));
     setSending(false);
-    if (err) return setError("Não foi possível enviar. Tente novamente.");
+    if (!res.ok) return setError("Não foi possível enviar. Tente novamente.");
     setDone(true);
   }
 
