@@ -19,6 +19,7 @@ export type Database = {
           about: string | null
           channel_links: string | null
           city: string | null
+          country: string | null
           created_at: string
           email: string | null
           followers: string | null
@@ -35,6 +36,7 @@ export type Database = {
           about?: string | null
           channel_links?: string | null
           city?: string | null
+          country?: string | null
           created_at?: string
           email?: string | null
           followers?: string | null
@@ -50,6 +52,7 @@ export type Database = {
           about?: string | null
           channel_links?: string | null
           city?: string | null
+          country?: string | null
           created_at?: string
           email?: string | null
           followers?: string | null

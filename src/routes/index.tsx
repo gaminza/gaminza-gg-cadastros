@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
+import { CountrySelect } from "@/components/country-select";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -28,7 +29,7 @@ const schema = z.object({
   name: z.string().trim().min(1, "Informe seu nome").max(100),
   whatsapp: z.string().trim().min(8, "WhatsApp inválido").max(30),
   email: z.string().trim().email("E-mail inválido").max(255).or(z.literal("")),
-  city: z.string().trim().max(100),
+  country: z.string().trim().max(100),
   channel_links: z.string().trim().max(1000),
   followers: z.string().trim().max(100),
   games_played: z.string().trim().max(500),
@@ -39,6 +40,7 @@ function Index() {
   const [videos, setVideos] = useState(false);
   const [lives, setLives] = useState(false);
   const [platforms, setPlatforms] = useState<string[]>([]);
+  const [country, setCountry] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState(false);
@@ -100,7 +102,10 @@ function Index() {
               <Field id="name" label="Nome ou apelido *"><Input id="name" name="name" required maxLength={100} /></Field>
               <Field id="whatsapp" label="WhatsApp *"><Input id="whatsapp" name="whatsapp" required placeholder="(11) 99999-9999" maxLength={30} /></Field>
               <Field id="email" label="E-mail"><Input id="email" name="email" type="email" maxLength={255} /></Field>
-              <Field id="city" label="Cidade / Estado"><Input id="city" name="city" maxLength={100} /></Field>
+              <Field id="country" label="País">
+                <input type="hidden" name="country" value={country} />
+                <CountrySelect id="country" value={country} onChange={setCountry} />
+              </Field>
             </div>
 
             <div>
