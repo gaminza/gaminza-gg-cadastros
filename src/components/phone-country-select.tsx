@@ -22,14 +22,14 @@ export function PhoneCountrySelect({ value, onChange }: PhoneCountrySelectProps)
           type="button"
           aria-label={`País do WhatsApp: ${selected.name}, DDI ${selected.dialCode}`}
           aria-expanded={open}
-          className="flex h-9 shrink-0 items-center gap-1.5 rounded-md border border-input bg-transparent px-2.5 text-sm text-foreground outline-none focus-visible:outline-none"
+          className="flex h-9 shrink-0 items-center gap-1 rounded-md border border-input bg-transparent px-2 text-sm text-foreground outline-none focus-visible:outline-none"
         >
           <CountryFlag code={selected.code} emoji={selected.flag} />
           <span>{selected.dialCode}</span>
           <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
         </button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-[min(320px,calc(100vw-2.5rem))] p-0">
+      <PopoverContent align="start" collisionPadding={16} className="w-[min(320px,calc(100vw-2rem))] p-0">
         <Command>
           <CommandInput placeholder="Buscar país ou DDI" autoFocus />
           <CommandList>

@@ -67,17 +67,17 @@ function AdminPage() {
     (!kind || (kind === "videos" ? r.makes_videos : r.makes_lives)) &&
     (!status || (status === "approved" ? r.approved : !r.approved)),
   );
-  const sel = "h-10 rounded-md border border-border bg-secondary px-3 text-sm text-foreground";
+  const sel = "h-10 w-full min-w-0 rounded-md border border-border bg-secondary px-3 text-sm text-foreground";
 
   return (
     <main className="min-h-screen bg-background font-sans text-foreground">
-      <div className="mx-auto max-w-5xl px-5 py-10">
-        <div className="mb-6 flex items-center justify-between gap-4">
-          <h1 className="font-display text-2xl font-bold">Criadores ({rows.length})</h1>
-          <Button variant="secondary" onClick={signOut}>Sair</Button>
+      <div className="mx-auto max-w-5xl px-4 py-8 sm:px-5 sm:py-10">
+        <div className="mb-6 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 sm:flex sm:justify-between">
+          <h1 className="min-w-0 truncate font-display text-2xl font-bold">Criadores ({rows.length})</h1>
+          <Button variant="secondary" className="shrink-0" onClick={signOut}>Sair</Button>
         </div>
-        <div className="mb-6 grid gap-3 sm:grid-cols-4">
-          <Input placeholder="Buscar nome ou WhatsApp" value={q} onChange={(e) => setQ(e.target.value)} />
+        <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <Input className="min-w-0" placeholder="Buscar nome ou WhatsApp" value={q} onChange={(e) => setQ(e.target.value)} />
           <select aria-label="Plataforma" className={sel} value={platform} onChange={(e) => setPlatform(e.target.value)}>
             <option value="">Todas as plataformas</option>
             {PLATFORMS.map((p) => <option key={p} value={p}>{p}</option>)}
@@ -97,14 +97,14 @@ function AdminPage() {
             return (
               <li key={r.id} className="grid gap-3 rounded-xl border border-border bg-card p-4 sm:grid-cols-[minmax(0,1fr)_auto]">
                 <div className="min-w-0 space-y-1">
-                  <p className="font-semibold">{r.name}</p>
-                  <a className="text-sm text-primary underline" href={`https://wa.me/${whatsappLink}`} target="_blank" rel="noreferrer">{r.whatsapp}</a>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="break-words font-semibold">{r.name}</p>
+                  <a className="break-all text-sm text-primary underline" href={`https://wa.me/${whatsappLink}`} target="_blank" rel="noreferrer">{r.whatsapp}</a>
+                  <p className="break-words text-sm text-muted-foreground">
                     {[r.makes_videos && "Vídeos", r.makes_lives && "Lives"].filter(Boolean).join(" · ")} — {r.platforms.join(", ")}
                   </p>
                   {Object.entries(links).map(([p, url]) => (
-                    <p key={p} className="truncate text-sm"><span className="text-muted-foreground">{p}: </span>
-                      <a className="underline" href={url.startsWith("http") ? url : `https://${url}`} target="_blank" rel="noreferrer">{url}</a></p>
+                    <p key={p} className="min-w-0 text-sm"><span className="text-muted-foreground">{p}: </span>
+                      <a className="break-all underline" href={url.startsWith("http") ? url : `https://${url}`} target="_blank" rel="noreferrer">{url}</a></p>
                   ))}
                   <p className="text-xs text-muted-foreground">Enviado em {new Date(r.created_at).toLocaleString("pt-BR")}</p>
                 </div>

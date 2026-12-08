@@ -106,15 +106,15 @@ function Index() {
 
   return (
     <main className="min-h-screen bg-background font-sans text-foreground">
-      <div className="mx-auto max-w-2xl px-5 py-12 sm:py-20">
-        <div className="mb-10">
+      <div className="mx-auto max-w-2xl px-4 py-8 sm:px-5 sm:py-20">
+        <div className="mb-8 sm:mb-10">
           <span className="inline-flex items-center gap-2 rounded-full bg-accent px-3 py-1 text-xs font-semibold uppercase tracking-wider text-accent-foreground">
-            <Gamepad2 className="h-4 w-4" /> Programa de criadores · Gaminza GG
+            <Gamepad2 className="h-4 w-4 shrink-0" /> Programa de criadores · Gaminza GG
           </span>
-          <h1 className="mt-5 font-display text-4xl font-bold leading-tight sm:text-5xl">
+          <h1 className="mt-5 font-display text-3xl font-bold leading-tight sm:text-5xl">
             Crie conteúdo do novo jogo da Gaminza GG <span className="text-primary">antes de todo mundo.</span>
           </h1>
-          <p className="mt-4 text-lg text-muted-foreground">
+          <p className="mt-4 text-base text-muted-foreground sm:text-lg">
             Faz vídeos ou lives? Preencha o cadastro e entre no grupo de criadores no WhatsApp para receber acesso antecipado e novidades.
           </p>
         </div>
@@ -126,11 +126,11 @@ function Index() {
             <p className="mt-2 text-muted-foreground">Vamos analisar e te chamar no WhatsApp para entrar no grupo.</p>
           </div>
         ) : (
-          <form onSubmit={onSubmit} className="space-y-6 rounded-2xl border border-border bg-card p-6 sm:p-8">
+          <form onSubmit={onSubmit} className="space-y-6 rounded-2xl border border-border bg-card p-5 sm:p-8">
             <div className="grid gap-5 sm:grid-cols-2">
               <Field id="name" label="Nome ou apelido *"><Input id="name" name="name" required maxLength={100} /></Field>
               <Field id="whatsapp" label="WhatsApp *">
-                <div className="flex gap-2">
+                <div className="flex gap-1.5">
                   <PhoneCountrySelect value={countryCode} onChange={setCountryCode} />
                   <Input
                     id="whatsapp"
@@ -143,7 +143,7 @@ function Index() {
                     onChange={(e) => setWhatsapp(e.target.value)}
                     placeholder={countryCode === "BR" ? "(11) 99999-9999" : "Número com DDD"}
                     maxLength={25}
-                    className="min-w-0 flex-1"
+                    className="min-w-0 flex-1 text-sm"
                   />
                 </div>
               </Field>
