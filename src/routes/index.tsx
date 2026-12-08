@@ -1,23 +1,158 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState, type FormEvent, type ReactNode } from "react";
+import { z } from "zod";
+import { Gamepad2, Video, Radio, CheckCircle2 } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Seja criador de conteúdo do jogo — Cadastro" },
+      { name: "description", content: "Faz vídeos ou lives? Cadastre-se para criar conteúdo do nosso jogo e entrar no grupo de criadores." },
+      { property: "og:title", content: "Seja criador de conteúdo do jogo" },
+      { property: "og:description", content: "Cadastre-se para criar conteúdo do nosso jogo e entrar no grupo de criadores." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
+const PLATFORMS = ["YouTube", "TikTok", "Instagram", "Twitch", "Kick", "Facebook", "X / Twitter", "Outro"];
+
+const schema = z.object({
+  name: z.string().trim().min(1, "Informe seu nome").max(100),
+  whatsapp: z.string().trim().min(8, "WhatsApp inválido").max(30),
+  email: z.string().trim().email("E-mail inválido").max(255).or(z.literal("")),
+  city: z.string().trim().max(100),
+  channel_links: z.string().trim().max(1000),
+  followers: z.string().trim().max(100),
+  games_played: z.string().trim().max(500),
+  about: z.string().trim().max(1000),
+});
+
 function Index() {
+  const [videos, setVideos] = useState(false);
+  const [lives, setLives] = useState(false);
+  const [platforms, setPlatforms] = useState<string[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [sending, setSending] = useState(false);
+  const [done, setDone] = useState(false);
+
+  const toggle = (p: string) =>
+    setPlatforms((cur) => (cur.includes(p) ? cur.filter((x) => x !== p) : [...cur, p]));
+
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setError(null);
+    const fd = new FormData(e.currentTarget);
+    const parsed = schema.safeParse(Object.fromEntries(fd.entries()));
+    if (!parsed.success) return setError(parsed.error.issues[0]?.message ?? "Verifique os campos");
+    if (!videos && !lives) return setError("Marque se você faz vídeos, lives ou os dois");
+    if (platforms.length === 0) return setError("Escolha pelo menos uma plataforma");
+    setSending(true);
+    const d = parsed.data;
+    const { error: err } = await supabase.from("creator_applications").insert({
+      ...d,
+      email: d.email || null,
+      makes_videos: videos,
+      makes_lives: lives,
+      platforms,
+    });
+    setSending(false);
+    if (err) return setError("Não foi possível enviar. Tente novamente.");
+    setDone(true);
+  }
+
+  const chip = (active: boolean) =>
+    `rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
+      active ? "border-primary bg-primary text-primary-foreground" : "border-border bg-secondary text-secondary-foreground hover:border-primary"
+    }`;
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <main className="min-h-screen bg-background font-sans text-foreground">
+      <div className="mx-auto max-w-2xl px-5 py-12 sm:py-20">
+        <div className="mb-10">
+          <span className="inline-flex items-center gap-2 rounded-full bg-accent px-3 py-1 text-xs font-semibold uppercase tracking-wider text-accent-foreground">
+            <Gamepad2 className="h-4 w-4" /> Programa de criadores
+          </span>
+          <h1 className="mt-5 font-display text-4xl font-bold leading-tight sm:text-5xl">
+            Crie conteúdo do nosso jogo <span className="text-primary">antes de todo mundo.</span>
+          </h1>
+          <p className="mt-4 text-lg text-muted-foreground">
+            Faz vídeos ou lives? Preencha o cadastro e entre no grupo de criadores no WhatsApp para receber acesso antecipado e novidades.
+          </p>
+        </div>
+
+        {done ? (
+          <div className="rounded-2xl border border-primary bg-card p-8 text-center">
+            <CheckCircle2 className="mx-auto h-12 w-12 text-primary" />
+            <h2 className="mt-4 font-display text-2xl font-bold">Cadastro recebido!</h2>
+            <p className="mt-2 text-muted-foreground">Vamos analisar e te chamar no WhatsApp para entrar no grupo.</p>
+          </div>
+        ) : (
+          <form onSubmit={onSubmit} className="space-y-6 rounded-2xl border border-border bg-card p-6 sm:p-8">
+            <div className="grid gap-5 sm:grid-cols-2">
+              <Field id="name" label="Nome ou apelido *"><Input id="name" name="name" required maxLength={100} /></Field>
+              <Field id="whatsapp" label="WhatsApp *"><Input id="whatsapp" name="whatsapp" required placeholder="(11) 99999-9999" maxLength={30} /></Field>
+              <Field id="email" label="E-mail"><Input id="email" name="email" type="email" maxLength={255} /></Field>
+              <Field id="city" label="Cidade / Estado"><Input id="city" name="city" maxLength={100} /></Field>
+            </div>
+
+            <div>
+              <p className="mb-3 text-sm font-medium">Que tipo de conteúdo você faz? *</p>
+              <div className="flex flex-wrap gap-3">
+                <button type="button" aria-pressed={videos} className={chip(videos)} onClick={() => setVideos(!videos)}>
+                  <Video className="mr-2 inline h-4 w-4" />Vídeos
+                </button>
+                <button type="button" aria-pressed={lives} className={chip(lives)} onClick={() => setLives(!lives)}>
+                  <Radio className="mr-2 inline h-4 w-4" />Lives
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <p className="mb-3 text-sm font-medium">Em quais plataformas? *</p>
+              <div className="flex flex-wrap gap-2">
+                {PLATFORMS.map((p) => (
+                  <button key={p} type="button" aria-pressed={platforms.includes(p)} className={chip(platforms.includes(p))} onClick={() => toggle(p)}>
+                    {p}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <Field id="channel_links" label="Links dos seus canais">
+              <Textarea id="channel_links" name="channel_links" placeholder="youtube.com/@seucanal, tiktok.com/@voce..." maxLength={1000} />
+            </Field>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <Field id="followers" label="Seguidores (aprox.)"><Input id="followers" name="followers" placeholder="ex: 5 mil" maxLength={100} /></Field>
+              <Field id="games_played" label="Jogos que você mais joga"><Input id="games_played" name="games_played" maxLength={500} /></Field>
+            </div>
+            <Field id="about" label="Conte um pouco sobre seu conteúdo">
+              <Textarea id="about" name="about" maxLength={1000} />
+            </Field>
+
+            {error && <p role="alert" className="text-sm font-medium text-destructive">{error}</p>}
+            <Button type="submit" disabled={sending} className="h-12 w-full text-base font-semibold">
+              {sending ? "Enviando..." : "Quero participar"}
+            </Button>
+          </form>
+        )}
+      </div>
+    </main>
+  );
+}
+
+function Field({ id, label, children }: { id: string; label: string; children: ReactNode }) {
+  return (
+    <div className="space-y-2">
+      <Label htmlFor={id}>{label}</Label>
+      {children}
     </div>
   );
 }
