@@ -93,11 +93,12 @@ function AdminPage() {
           {rows.map((r) => {
             const links = parseLinks(r.channel_links);
             const wa = r.whatsapp.replace(/\D/g, "");
+            const whatsappLink = r.whatsapp.trim().startsWith("+") || wa.length > 11 ? wa : `55${wa}`;
             return (
               <li key={r.id} className="grid gap-3 rounded-xl border border-border bg-card p-4 sm:grid-cols-[minmax(0,1fr)_auto]">
                 <div className="min-w-0 space-y-1">
                   <p className="font-semibold">{r.name}</p>
-                  <a className="text-sm text-primary underline" href={`https://wa.me/${wa.length <= 11 ? "55" + wa : wa}`} target="_blank" rel="noreferrer">{r.whatsapp}</a>
+                  <a className="text-sm text-primary underline" href={`https://wa.me/${whatsappLink}`} target="_blank" rel="noreferrer">{r.whatsapp}</a>
                   <p className="text-sm text-muted-foreground">
                     {[r.makes_videos && "Vídeos", r.makes_lives && "Lives"].filter(Boolean).join(" · ")} — {r.platforms.join(", ")}
                   </p>

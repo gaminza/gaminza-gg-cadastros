@@ -7,6 +7,8 @@ import { submitApplication } from "@/lib/applications.functions";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
+import { PhoneCountrySelect } from "@/components/phone-country-select";
+import { getPhoneCountry } from "@/lib/phone-countries";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -37,10 +39,12 @@ const LINK_PLACEHOLDER: Record<string, string> = {
 
 const schema = z.object({
   name: z.string().trim().min(1, "Informe seu nome").max(100),
-  whatsapp: z.string().trim().min(8, "WhatsApp inválido").max(30),
+  whatsapp: z.string().trim().min(4, "Informe seu WhatsApp").max(25),
 });
 
 function Index() {
+  const [countryCode, setCountryCode] = useState("BR");
+  const [whatsapp, setWhatsapp] = useState("");
   const [videos, setVideos] = useState(false);
   const [lives, setLives] = useState(false);
   const [platforms, setPlatforms] = useState<string[]>([]);
@@ -73,12 +77,18 @@ function Index() {
     if (platforms.length === 0) return setError("Escolha pelo menos uma plataforma");
     setSending(true);
     const d = parsed.data;
+    const country = getPhoneCountry(countryCode);
+    const internationalWhatsapp = `${country.dialCode}${d.whatsapp.replace(/\D/g, "")}`;
+    if (!/^\+[1-9]\d{7,14}$/.test(internationalWhatsapp)) {
+      setSending(false);
+      return setError("Informe um WhatsApp válido, incluindo o DDD");
+    }
     const filled = platforms
       .map((p) => [p, (links[p] ?? "").trim()] as const)
       .filter(([, v]) => v.length > 0);
     const res = await submit({ data: {
       name: d.name,
-      whatsapp: d.whatsapp,
+      whatsapp: internationalWhatsapp,
       makes_videos: videos,
       makes_lives: lives,
       platforms,
@@ -119,7 +129,24 @@ function Index() {
           <form onSubmit={onSubmit} className="space-y-6 rounded-2xl border border-border bg-card p-6 sm:p-8">
             <div className="grid gap-5 sm:grid-cols-2">
               <Field id="name" label="Nome ou apelido *"><Input id="name" name="name" required maxLength={100} /></Field>
-              <Field id="whatsapp" label="WhatsApp *"><Input id="whatsapp" name="whatsapp" required placeholder="(11) 99999-9999" maxLength={30} /></Field>
+              <Field id="whatsapp" label="WhatsApp *">
+                <div className="flex gap-2">
+                  <PhoneCountrySelect value={countryCode} onChange={setCountryCode} />
+                  <Input
+                    id="whatsapp"
+                    name="whatsapp"
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel-national"
+                    required
+                    value={whatsapp}
+                    onChange={(e) => setWhatsapp(e.target.value)}
+                    placeholder={countryCode === "BR" ? "(11) 99999-9999" : "Número com DDD"}
+                    maxLength={25}
+                    className="min-w-0 flex-1"
+                  />
+                </div>
+              </Field>
             </div>
 
             <div>

@@ -1,5 +1,6 @@
 export function toWhatsappDigits(raw: string): string {
   const d = raw.replace(/\D/g, "");
+  if (raw.trim().startsWith("+")) return d;
   return d.length === 10 || d.length === 11 ? `55${d}` : d;
 }
 
