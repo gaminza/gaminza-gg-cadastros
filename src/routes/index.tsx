@@ -4,7 +4,6 @@ import { z } from "zod";
 import { Gamepad2, Video, Radio, CheckCircle2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 
@@ -38,7 +37,6 @@ const LINK_PLACEHOLDER: Record<string, string> = {
 const schema = z.object({
   name: z.string().trim().min(1, "Informe seu nome").max(100),
   whatsapp: z.string().trim().min(8, "WhatsApp inválido").max(30),
-  about: z.string().trim().max(1000),
 });
 
 function Index() {
@@ -78,7 +76,6 @@ function Index() {
     const { error: err } = await supabase.from("creator_applications").insert({
       name: d.name,
       whatsapp: d.whatsapp,
-      about: d.about || null,
       makes_videos: videos,
       makes_lives: lives,
       platforms,
@@ -161,10 +158,6 @@ function Index() {
                 ))}
               </div>
             )}
-
-            <Field id="about" label="Conte um pouco sobre seu conteúdo">
-              <Textarea id="about" name="about" maxLength={1000} />
-            </Field>
 
             {error && <p role="alert" className="text-sm font-medium text-destructive">{error}</p>}
             <Button type="submit" disabled={sending} className="h-12 w-full text-base font-semibold">

@@ -36,6 +36,13 @@
       "when": 1796746390969,
       "tag": "0004_deprecate_email_column",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796746593031,
+      "tag": "0005_deprecate_about_column",
+      "breakpoints": true
     }
   ]
 }
