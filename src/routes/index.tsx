@@ -11,10 +11,10 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Seja criador de conteúdo do jogo — Cadastro" },
-      { name: "description", content: "Faz vídeos ou lives? Cadastre-se para criar conteúdo do nosso jogo e entrar no grupo de criadores." },
-      { property: "og:title", content: "Seja criador de conteúdo do jogo" },
-      { property: "og:description", content: "Cadastre-se para criar conteúdo do nosso jogo e entrar no grupo de criadores." },
+      { title: "Seja criador de conteúdo da Gaminza GG — Cadastro" },
+      { name: "description", content: "Faz vídeos ou lives? Cadastre-se para criar conteúdo do novo jogo da Gaminza GG e entrar no grupo de criadores." },
+      { property: "og:title", content: "Seja criador de conteúdo da Gaminza GG" },
+      { property: "og:description", content: "Cadastre-se para criar conteúdo do novo jogo da Gaminza GG e entrar no grupo de criadores." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -78,10 +78,10 @@ function Index() {
       <div className="mx-auto max-w-2xl px-5 py-12 sm:py-20">
         <div className="mb-10">
           <span className="inline-flex items-center gap-2 rounded-full bg-accent px-3 py-1 text-xs font-semibold uppercase tracking-wider text-accent-foreground">
-            <Gamepad2 className="h-4 w-4" /> Programa de criadores
+            <Gamepad2 className="h-4 w-4" /> Programa de criadores · Gaminza GG
           </span>
           <h1 className="mt-5 font-display text-4xl font-bold leading-tight sm:text-5xl">
-            Crie conteúdo do nosso jogo <span className="text-primary">antes de todo mundo.</span>
+            Crie conteúdo do novo jogo da Gaminza GG <span className="text-primary">antes de todo mundo.</span>
           </h1>
           <p className="mt-4 text-lg text-muted-foreground">
             Faz vídeos ou lives? Preencha o cadastro e entre no grupo de criadores no WhatsApp para receber acesso antecipado e novidades.

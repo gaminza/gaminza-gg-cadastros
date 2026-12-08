@@ -81,10 +81,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Criadores de Conteúdo — Cadastro" },
+      { title: "Gaminza GG — Cadastro de Criadores" },
       { name: "description", content: "Cadastro de criadores de conteúdo para divulgar o jogo" },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Criadores de Conteúdo — Cadastro" },
+      { property: "og:title", content: "Gaminza GG — Cadastro de Criadores" },
       { property: "og:description", content: "Cadastro de criadores de conteúdo para divulgar o jogo" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
