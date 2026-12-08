@@ -22,3 +22,9 @@ export async function sendEvolutionText(number: string, text: string): Promise<v
   });
   if (!res.ok) console.error(`Evolution send failed [${res.status}]: ${await res.text()}`);
 }
+
+export const GROUP_LINK = "https://chat.whatsapp.com/HyrHKQ02IUVEga33WsyZHw";
+
+export function approvalMessage(name: string): string {
+  return `Parabéns, ${name}! 🎉 Seu cadastro no programa de criadores da Gaminza GG foi aprovado. Entre no nosso grupo de criadores pelo link: ${GROUP_LINK}`;
+}

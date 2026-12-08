@@ -20,10 +20,20 @@ export const setApproved = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ id: z.string().uuid(), approved: z.boolean() }).parse(d))
   .handler(async ({ data, context }) => {
-    const { error } = await context.supabase
+    const { data: row, error } = await context.supabase
       .from("creator_applications")
       .update({ approved: data.approved, approved_at: data.approved ? new Date().toISOString() : null })
-      .eq("id", data.id);
+      .eq("id", data.id)
+      .select("name, whatsapp")
+      .single();
     if (error) throw new Error("Não foi possível atualizar");
+    if (data.approved && row) {
+      const { sendEvolutionText, toWhatsappDigits, approvalMessage } = await import("./applications.server");
+      try {
+        await sendEvolutionText(toWhatsappDigits(row.whatsapp), approvalMessage(row.name));
+      } catch (e) {
+        console.error("Approval message failed", e);
+      }
+    }
     return { ok: true };
   });
