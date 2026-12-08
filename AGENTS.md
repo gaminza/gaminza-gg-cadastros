@@ -30,3 +30,4 @@ use the editor.
 <!-- LOVABLE:END -->
 
 - Creator applications are inserted by the `submitApplication` server function (admin client), which then sends the Evolution API welcome message; a send failure never fails the submission.
+- Admin panel: /_authenticated/admin; first signed-up account becomes the sole admin via trigger (user_roles); admin reads/updates applications through requireSupabaseAuth server fns with RLS has_role.
