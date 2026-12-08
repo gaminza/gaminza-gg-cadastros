@@ -3,6 +3,7 @@ import { Check, ChevronDown } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Command, CommandEmpty, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { PHONE_COUNTRIES, getPhoneCountry } from "@/lib/phone-countries";
+import { CountryFlag } from "@/components/country-flag";
 import { cn } from "@/lib/utils";
 
 type PhoneCountrySelectProps = {
@@ -23,7 +24,7 @@ export function PhoneCountrySelect({ value, onChange }: PhoneCountrySelectProps)
           aria-expanded={open}
           className="flex h-9 shrink-0 items-center gap-1.5 rounded-md border border-input bg-transparent px-2.5 text-sm text-foreground outline-none focus-visible:outline-none"
         >
-          <span aria-hidden="true" className="text-lg leading-none">{selected.flag}</span>
+          <CountryFlag code={selected.code} emoji={selected.flag} />
           <span>{selected.dialCode}</span>
           <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
         </button>
@@ -43,7 +44,7 @@ export function PhoneCountrySelect({ value, onChange }: PhoneCountrySelectProps)
                 }}
                 className="data-[selected=true]:bg-secondary data-[selected=true]:text-secondary-foreground"
               >
-                <span aria-hidden="true" className="text-lg leading-none">{country.flag}</span>
+                <CountryFlag code={country.code} emoji={country.flag} className="h-[18px] w-6" />
                 <span className="min-w-0 flex-1 truncate">{country.name}</span>
                 <span className="text-muted-foreground">{country.dialCode}</span>
                 <Check className={cn("h-4 w-4", country.code === selected.code ? "opacity-100" : "opacity-0")} />
