@@ -29,4 +29,4 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 
-- Creator applications are inserted directly from the browser into `creator_applications` (anon insert-only RLS, no reads) — no sign-in needed for applicants.
+- Creator applications are inserted by the `submitApplication` server function (admin client), which then sends the Evolution API welcome message; a send failure never fails the submission.
