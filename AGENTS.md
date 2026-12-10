@@ -33,3 +33,4 @@ use the editor.
 - Admin panel: /_authenticated/admin; first signed-up account becomes the sole admin via trigger (user_roles); admin reads/updates applications through requireSupabaseAuth server fns with RLS has_role.
 - Approving in admin (setApproved) sends the approval + group link via Evolution API; send failure never fails the approval.
 - vite.config.ts uses nitro preset "vercel" when VERCEL env is set; the app must not depend on the service role key (unavailable outside Lovable).
+- Keep selected-platform link validation in src/lib/application-validation.ts, shared by the form and server input validator, so incomplete applications cannot bypass the UI.

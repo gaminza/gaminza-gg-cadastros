@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { PhoneCountrySelect } from "@/components/phone-country-select";
 import { getPhoneCountry } from "@/lib/phone-countries";
+import { missingChannelLink } from "@/lib/application-validation";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -75,6 +76,8 @@ function Index() {
     if (!parsed.success) return setError(parsed.error.issues[0]?.message ?? "Verifique os campos");
     if (!videos && !lives) return setError("Marque se você faz vídeos, lives ou os dois");
     if (platforms.length === 0) return setError("Escolha pelo menos uma plataforma");
+    const missing = missingChannelLink(platforms, links);
+    if (missing) return setError(`Informe o link do seu canal no ${missing}`);
     setSending(true);
     const d = parsed.data;
     const country = getPhoneCountry(countryCode);
@@ -174,11 +177,13 @@ function Index() {
 
             {platforms.length > 0 && (
               <div className="space-y-4">
-                <p className="text-sm font-medium">Links dos seus canais</p>
+                <p className="text-sm font-medium">Links dos seus canais *</p>
+                <p className="text-sm text-muted-foreground">Preencha o link de cada plataforma selecionada.</p>
                 {PLATFORMS.filter((p) => platforms.includes(p)).map((p) => (
-                  <Field key={p} id={`link-${p}`} label={p}>
+                  <Field key={p} id={`link-${p}`} label={`${p} *`}>
                     <Input
                       id={`link-${p}`}
+                      required
                       value={links[p] ?? ""}
                       onChange={(e) => setLinks((l) => ({ ...l, [p]: e.target.value }))}
                       placeholder={LINK_PLACEHOLDER[p] ?? "cole o link do canal"}
